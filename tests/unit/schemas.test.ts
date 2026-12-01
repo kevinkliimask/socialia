@@ -1,8 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  parseAdapterProfile,
-  readProfileResponse,
-} from "@/lib/instagram/response";
+import { parseAdapterProfile, readProfileBody } from "@/lib/instagram/response";
 
 const profile = {
   username: "test.profile",
@@ -45,23 +42,25 @@ test("imports the requested public profile and retains its first nine thumbnails
 test("maps bodyless or non-JSON HTTP errors and known adapter responses", async () => {
   for (const source of ["http", "scrape"] as const) {
     await expect(
-      readProfileResponse(new Response(null, { status: 404 }), source),
-    ).rejects.toThrow("could not be found");
+      readProfileBody(new Response(null, { status: 404 }), source),
+    ).rejects.toThrow(
+      source === "http" ? "could not be found" : "usable public profile",
+    );
     await expect(
-      readProfileResponse(
+      readProfileBody(
         new Response("Too many requests", { status: 429 }),
         source,
       ),
     ).rejects.toThrow("limiting profile lookups");
   }
   await expect(
-    readProfileResponse(
+    readProfileBody(
       Response.json({ error: { code: "PRIVATE_PROFILE" } }, { status: 403 }),
       "http",
     ),
   ).rejects.toThrow("private");
   await expect(
-    readProfileResponse(
+    readProfileBody(
       Response.json({ details: "internal" }, { status: 503 }),
       "http",
     ),

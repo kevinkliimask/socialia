@@ -61,17 +61,20 @@ export function normalizeInstagramUsername(rawValue: unknown): string {
         "The profile URL contains invalid encoding.",
       );
     }
-    if (
-      !username ||
-      username.includes("/") ||
-      RESERVED_PATHS.has(username.toLowerCase())
-    ) {
+    if (!username || username.includes("/")) {
       throw new InstagramInputError(
         "Use a profile URL, not a post, Reel, Story, or explore URL.",
       );
     }
   }
 
+  if (
+    username === "." ||
+    username === ".." ||
+    RESERVED_PATHS.has(username.toLowerCase())
+  ) {
+    throw new InstagramInputError("Use an Instagram profile username or URL.");
+  }
   if (!INSTAGRAM_USERNAME.test(username)) {
     throw new InstagramInputError(
       "Usernames may contain letters, numbers, periods, and underscores.",

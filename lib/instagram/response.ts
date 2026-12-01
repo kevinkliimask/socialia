@@ -14,25 +14,17 @@ export const providerMessages = {
 };
 
 export class InstagramProviderError extends Error {
-  constructor(code: keyof typeof providerMessages) {
+  constructor(readonly code: keyof typeof providerMessages) {
     super(providerMessages[code]);
   }
 }
 
-export function requirePublicProfile(
-  actualUsername: string,
-  requestedUsername: string,
-  isPrivate: boolean,
-) {
-  if (actualUsername.toLowerCase() !== requestedUsername.toLowerCase()) {
-    throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
-  }
-  if (isPrivate) throw new InstagramProviderError("PRIVATE_PROFILE");
-}
-
 export function parseAdapterProfile(payload: unknown, username: string) {
   const profile = instagramProfileSchema.parse(payload);
-  requirePublicProfile(profile.username, username, profile.isPrivate);
+  if (profile.username.toLowerCase() !== username.toLowerCase()) {
+    throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
+  }
+  if (profile.isPrivate) throw new InstagramProviderError("PRIVATE_PROFILE");
   return profile;
 }
 
@@ -47,10 +39,10 @@ const adapterError = z.object({
   }),
 });
 
-export async function readProfileResponse(
+export async function readProfileBody(
   response: Response,
   source: "http" | "scrape",
-): Promise<unknown> {
+): Promise<string> {
   const status = response.status;
   if (
     status === 404 ||
@@ -58,21 +50,22 @@ export async function readProfileResponse(
     (!response.ok && source === "scrape")
   ) {
     await response.body?.cancel();
-    if (status === 404) throw new InstagramProviderError("NOT_FOUND");
+    if (source === "http" && status === 404)
+      throw new InstagramProviderError("NOT_FOUND");
     if (status === 429) throw new InstagramProviderError("RATE_LIMITED");
     throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
   }
   const bytes = await readCappedBytes(
     response.body,
-    source === "http" ? 1_000_000 : 2_000_000,
+    source === "http" ? 1_000_000 : 3_000_000,
     response.headers.get("content-length"),
   );
-  const payload: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  const body = new TextDecoder().decode(bytes);
   if (!response.ok) {
-    const error = adapterError.safeParse(payload);
+    const error = adapterError.safeParse(JSON.parse(body));
     throw new InstagramProviderError(
       error.success ? error.data.error.code : "PROVIDER_UNAVAILABLE",
     );
   }
-  return payload;
+  return body;
 }

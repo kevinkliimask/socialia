@@ -2,7 +2,6 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { type ComponentProps, type FormEvent, useRef, useState } from "react";
-import { lookupInstagramProfile } from "@/app/actions";
 import { generatorStyles } from "@/components/generator.styles";
 import { StoryRenderer } from "@/components/renderer/renderer";
 import { DEMO_PROFILE } from "@/lib/demo-profile";
@@ -109,9 +108,9 @@ export function Generator({
     event.preventDefault();
     const input = profileInputRef.current;
     if (!input || status.busy) return;
-    const value = input.value;
+    let username: string;
     try {
-      normalizeInstagramUsername(value);
+      username = normalizeInstagramUsername(input.value);
     } catch (error) {
       setStatus({ message: "" });
       setProfileError(
@@ -123,9 +122,21 @@ export function Generator({
     setProfileError("");
     setStatus({ busy: "import", message: "Loading profile…" });
     try {
-      const result = await lookupInstagramProfile(value);
-      if (result.ok) setProfile(result.profile);
-      setStatus({ message: result.ok ? "" : result.message });
+      const response = await fetch(
+        `/api/profile?${new URLSearchParams({ username })}`,
+      );
+      if (response.status === 429) {
+        setStatus({
+          message: "Too many profile imports. Try again in a minute.",
+        });
+      } else if (response.ok) {
+        const imported: InstagramProfile = await response.json();
+        setProfile(imported);
+        setStatus({ message: "" });
+      } else {
+        const error: { message: string } = await response.json();
+        setStatus({ message: error.message });
+      }
     } catch {
       setStatus({
         message: "The profile could not be loaded. Please try again.",

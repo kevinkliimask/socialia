@@ -18,9 +18,9 @@ export default function CreditsPage() {
           ],
           ["https://github.com/khang-nd/7.css", "7.css", "Windows 7 interface"],
           [
-            "https://github.com/JakeCoxon/imgui-win98",
-            "imgui-win98",
-            "MS Sans Serif font files",
+            "/third-party-notices.txt",
+            "MS Sans Serif",
+            "Regular and bold by lou (CC BY-SA 3.0)",
           ],
         ].map(([href, name, credit]) => (
           <li key={href} {...stylex.props(siteStyles.contentText)}>

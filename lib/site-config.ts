@@ -6,7 +6,7 @@ export const siteConfig = {
   description:
     "Turn a public Instagram profile into a downloadable retro Windows desktop story.",
   url: env.NEXT_PUBLIC_SITE_URL,
-  creator: "Kevin Klemetski",
+  creator: "Kevin Kliimask",
   creatorUrl: "https://klmsk.dev/",
   themeColor: "#e9fbff",
   indexingEnabled: env.NEXT_PUBLIC_INDEXING_ENABLED,

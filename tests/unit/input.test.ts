@@ -21,6 +21,7 @@ describe("Instagram username normalization", () => {
   test.each([
     "",
     null,
+    "..",
     "https://example.com/socialia",
     "instagram.com/p/ABC123",
     "instagram.com/reel/ABC123",

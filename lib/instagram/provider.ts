@@ -6,12 +6,12 @@ import {
   isInstagramMediaHost,
   parseMediaUrl,
 } from "@/lib/instagram/media-hosts";
+import { parseProfilePage } from "@/lib/instagram/profile-page";
 import {
   InstagramProviderError,
   parseAdapterProfile,
-  readProfileResponse,
+  readProfileBody,
 } from "@/lib/instagram/response";
-import { parseInstagramWebProfile } from "@/lib/instagram/scrape-parser";
 import type { InstagramProfile } from "@/lib/schemas/profile";
 
 function mockProfile(username: string): InstagramProfile {
@@ -36,7 +36,7 @@ function mockProfile(username: string): InstagramProfile {
   }
 }
 
-function adapterRequest() {
+function adapterRequest(username: string) {
   const endpoint = process.env.INSTAGRAM_PROFILE_API_URL;
   const token = process.env.INSTAGRAM_PROFILE_API_TOKEN;
   if (!token || !endpoint || !URL.canParse(endpoint)) {
@@ -46,19 +46,19 @@ function adapterRequest() {
   if (url.protocol !== "https:" || url.username || url.password) {
     throw new InstagramProviderError("PROVIDER_NOT_CONFIGURED");
   }
-  return { url, headers: { Authorization: `Bearer ${token}` } };
+  url.searchParams.set("username", username);
+  return {
+    url,
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+  };
 }
 
 function instagramRequest(username: string) {
   return {
-    url: new URL("https://www.instagram.com/api/v1/users/web_profile_info/"),
-    headers: {
-      "Accept-Language": "en-US,en;q=0.8",
-      Referer: `https://www.instagram.com/${username}/`,
-      "User-Agent":
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Socialia/1.0",
-      "X-IG-App-ID": "936619743392459",
-    },
+    url: new URL(
+      `https://www.instagram.com/${encodeURIComponent(username.toLowerCase())}/`,
+    ),
+    headers: { Accept: "text/html", "Accept-Language": "en-US,en;q=0.8" },
   };
 }
 
@@ -72,21 +72,19 @@ export async function getInstagramProfile(
   }
 
   const { url, headers } =
-    source === "http" ? adapterRequest() : instagramRequest(username);
-  url.searchParams.set("username", username);
+    source === "http" ? adapterRequest(username) : instagramRequest(username);
   const response = await fetch(url, {
     cache: "no-store",
     credentials: "omit",
-    headers: { Accept: "application/json", ...headers },
+    headers,
     redirect: "error",
     signal: AbortSignal.timeout(source === "http" ? 6_000 : 8_000),
   });
-  const payload = await readProfileResponse(response, source);
+  const body = await readProfileBody(response, source);
   const profile =
     source === "http"
-      ? parseAdapterProfile(payload, username)
-      : parseInstagramWebProfile(payload, username);
-  if (!profile) throw new InstagramProviderError("NOT_FOUND");
+      ? parseAdapterProfile(JSON.parse(body), username)
+      : parseProfilePage(body, username);
 
   const allowsHost =
     source === "http" ? isConfiguredMediaHost : isInstagramMediaHost;

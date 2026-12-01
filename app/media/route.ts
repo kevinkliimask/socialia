@@ -3,6 +3,7 @@ import type { IncomingMessage } from "node:http";
 import { Agent, get } from "node:https";
 import { createBrotliDecompress, createUnzip } from "node:zlib";
 import { isPublicAddress, mediaDestination } from "@/lib/instagram/media-hosts";
+import { rateLimit } from "@/lib/rate-limit";
 import { readCappedBytes } from "@/lib/read-capped-body";
 
 const IMAGE_TYPES = new Set([
@@ -103,6 +104,8 @@ async function fetchImage(
 }
 
 export async function GET(request: Request) {
+  const limited = await rateLimit(request, "media");
+  if (limited) return limited;
   const source = new URL(request.url).searchParams.get("src");
   if (!source)
     return Response.json({ error: "Missing image source" }, { status: 400 });

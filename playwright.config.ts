@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://localhost:3100";
+const port = Number(process.env.E2E_PORT ?? 3100);
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -19,8 +20,12 @@ export default defineConfig({
     { name: "webkit", use: devices["Desktop Safari"] },
   ],
   webServer: {
-    command: "bun run build && bun run start --port 3100",
-    env: { INSTAGRAM_PROFILE_PROVIDER: "mock", NEXT_PUBLIC_SITE_URL: baseURL },
+    command: `bun run build && bun run start --port ${port}`,
+    env: {
+      INSTAGRAM_PROFILE_PROVIDER: "mock",
+      NEXT_PUBLIC_SITE_URL: baseURL,
+      RATE_LIMIT_IP_HEADER: "x-test-client-ip",
+    },
     url: baseURL,
     timeout: 120_000,
   },

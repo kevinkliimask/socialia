@@ -63,6 +63,31 @@ test("recovers from invalid and private profiles and imports a profile URL", asy
   expect(await context.cookies()).toEqual([]);
 });
 
+test("enforces the profile quota and keeps the preview available", async ({
+  page,
+}, testInfo) => {
+  const headers = { "x-test-client-ip": `192.0.2.${testInfo.workerIndex + 1}` };
+  await page.setExtraHTTPHeaders(headers);
+  for (let i = 0; i < 10; i++) {
+    expect((await page.request.get("/api/profile", { headers })).status()).toBe(
+      400,
+    );
+  }
+  const limited = await page.request.get("/api/profile", { headers });
+  expect(limited.status()).toBe(429);
+  expect(Number(limited.headers()["retry-after"])).toBeGreaterThan(0);
+  expect(limited.headers()["cache-control"]).toContain("no-store");
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Instagram profile" })
+    .fill("aero.archive");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Too many profile imports",
+  );
+  await expect(artwork(page)).toBeVisible();
+});
+
 test("offers the configured Windows styles and previews the selected background", async ({
   page,
 }) => {
@@ -232,6 +257,10 @@ test("publishes page-specific search and sharing metadata", async ({
       : process.env.NEXT_PUBLIC_INDEXING_ENABLED === "true";
   const shareImages = new Set<string>();
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "Repository" })).toHaveAttribute(
+    "href",
+    "https://github.com/kevinkliimask/socialia",
+  );
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     "sizes",
     "180x180",
@@ -300,6 +329,7 @@ test("publishes page-specific search and sharing metadata", async ({
   expect(robots).toMatch(indexable ? /^Allow: \/$/im : /^Disallow: \/$/im);
   if (indexable) {
     expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    expect(robots).toContain("Disallow: /api/");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(
       [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
@@ -308,4 +338,10 @@ test("publishes page-specific search and sharing metadata", async ({
     ).toEqual([`${origin}/`, `${origin}/credits`]);
   }
   expect((await request.get("/privacy")).status()).toBe(404);
+  await expect(
+    page.getByRole("link", { name: "MS Sans Serif" }),
+  ).toHaveAttribute("href", "/third-party-notices.txt");
+  const notice = await request.get("/third-party-notices.txt");
+  expect(notice.status()).toBe(200);
+  expect(await notice.text()).toContain("licensed under CC BY-SA 3.0");
 });
