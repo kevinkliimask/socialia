@@ -1,8 +1,12 @@
 Windows 98 fonts
 
 MS Sans Serif and MS Sans Serif Bold. Copyright lou 2017.
-The TrueType files from imgui-win98 were converted to WOFF2 for Socialia.
-The fonts and their WOFF2 versions are licensed under CC BY-SA 3.0.
+Socialia redrew lou's 8pt glyphs as pixel drawings in fonts/ms-sans-serif-8.txt,
+added accented letters, Latin-1, Latin Extended-A and Windows-1252
+punctuation, and drew new 10pt and 12pt sizes in the same style
+(fonts/ms-sans-serif-10.txt and fonts/ms-sans-serif-12.txt). fonts/build.py
+builds the WOFF2 files from those drawings.
+The original fonts and these modified versions are licensed under CC BY-SA 3.0.
 https://creativecommons.org/licenses/by-sa/3.0/
 
 MS Sans Serif: https://fontstruct.com/fontstructions/show/1384746/ms-sans-serif

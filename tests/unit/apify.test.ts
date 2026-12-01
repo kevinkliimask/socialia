@@ -96,6 +96,33 @@ test("distinguishes private, missing and incomplete profiles from an empty publi
   expect((await fetchApifyProfile(username, "test-token")).media).toEqual([]);
 });
 
+test("marks pinned posts and counts the bio links after the first", async () => {
+  spyOn(globalThis, "fetch").mockResolvedValueOnce(
+    Response.json([
+      {
+        ...row,
+        externalUrl: "https://example.com",
+        externalUrls: [
+          { url: "https://example.com/" },
+          { url: "https://shop.example.com" },
+          { url: "https://tickets.example.com" },
+        ],
+        latestPosts: row.latestPosts.map((post, i) =>
+          i < 2 ? { ...post, isPinned: true } : post,
+        ),
+      },
+    ]),
+  );
+  const profile = await fetchApifyProfile(username, "test-token");
+  expect(profile.website).toBe("https://example.com/");
+  expect(profile.additionalLinkCount).toBe(2);
+  expect(profile.media.map((post) => post.isPinned)).toEqual([
+    true,
+    true,
+    ...Array(7).fill(undefined),
+  ]);
+});
+
 test("reports an exhausted allowance and does not retry billable requests", async () => {
   const fetch = spyOn(globalThis, "fetch").mockResolvedValueOnce(
     new Response(null, { status: 402 }),

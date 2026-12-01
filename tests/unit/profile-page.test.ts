@@ -65,7 +65,7 @@ test("joins the requested identity and timeline and uses the published total", (
     followingCount: 312,
     isVerified: true,
     website: "https://aero.example/",
-    profileLinks: [{ kind: "threads", label: "@aero.archive" }],
+    profileLinks: [{ kind: "threads", label: "aero.archive" }],
     highlights: [
       { id: "sky", label: "Sky", coverUrl: "https://cdninstagram.com/sky.jpg" },
     ],
@@ -77,6 +77,40 @@ test("joins the requested identity and timeline and uses the published total", (
     "carousel",
   ]);
   expect(profile.media[0]?.thumbnailUrl).toBe(posts[0].node.display_uri);
+});
+
+test("maps pronouns, extra bio links, the Threads label, memorials and live stories", () => {
+  const now = Date.UTC(2026, 11, 1, 12);
+  const html = page([
+    {
+      ...user,
+      pronouns: ["she", " her ", ""],
+      bio_links: [
+        { url: "https://aero.example/" },
+        { url: "javascript:void(0)" },
+        { url: "https://shop.aero.example/" },
+        { url: "https://tickets.aero.example/" },
+      ],
+      text_post_app_badge_label: "aero.threads",
+      is_memorialized: true,
+      latest_reel_media: now / 1000 - 60 * 60,
+    },
+    timeline,
+  ]);
+  expect(parseProfilePage(html, username, now)).toMatchObject({
+    pronouns: ["she", "her"],
+    website: "https://aero.example/",
+    additionalLinkCount: 2,
+    profileLinks: [{ kind: "threads", label: "aero.threads" }],
+    isMemorialized: true,
+    hasActiveStory: true,
+  });
+  const expired = parseProfilePage(html, username, now + 24 * 60 * 60 * 1000);
+  expect(expired.hasActiveStory).toBe(false);
+  const plain = parseProfilePage(page([user, timeline]), username, now);
+  expect(plain.pronouns).toBeUndefined();
+  expect(plain.additionalLinkCount).toBeUndefined();
+  expect(plain.hasActiveStory).toBeUndefined();
 });
 
 test("requires explicit public identity and keeps other accounts' posts out", () => {

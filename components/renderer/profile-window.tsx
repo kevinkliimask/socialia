@@ -4,12 +4,15 @@ import { rendererStyles } from "@/components/renderer/renderer.styles";
 import {
   BackIcon,
   BellIcon,
+  EmptyGridIcon,
   GroupIcon,
   InstagramIcon,
+  LinkIcon,
   MediaIndicator,
   MoreIcon,
   PersonPlusIcon,
   ProfileTabs,
+  ScrollArrowIcon,
   ThreadsIcon,
   VerifiedIcon,
   WindowControls,
@@ -19,13 +22,14 @@ import type { InstagramProfile } from "@/lib/schemas/profile";
 import type { Theme } from "@/lib/schemas/settings";
 
 const MENU_ITEMS = ["File", "Edit", "View", "Options", "Help"] as const;
-const PROFILE_MENTION_PATTERN =
-  /@[A-Za-z0-9_](?:[A-Za-z0-9._]{0,28}[A-Za-z0-9_])?/g;
+// Instagram links @mentions and #hashtags in a bio.
+const BIO_LINK_PATTERN =
+  /@[A-Za-z0-9_](?:[A-Za-z0-9._]{0,28}[A-Za-z0-9_])?|#[\p{L}\p{N}_]+/gu;
 
 function BiographyText({ text }: { text: string }) {
   const segments: ReactNode[] = [];
   let cursor = 0;
-  for (const match of text.matchAll(PROFILE_MENTION_PATTERN)) {
+  for (const match of text.matchAll(BIO_LINK_PATTERN)) {
     segments.push(
       text.slice(cursor, match.index),
       <span key={match.index} {...stylex.props(rendererStyles.bioMention)}>
@@ -45,9 +49,13 @@ interface ProfileWindowProps {
 
 function ProfileHeader({ profile, theme }: ProfileWindowProps) {
   const displayName = profile.displayName.trim();
+  const pronouns = profile.pronouns?.join("/");
   const stats = [
-    ["posts", profile.postCount],
-    ["followers", profile.followerCount],
+    [profile.postCount === 1 ? "post" : "posts", profile.postCount],
+    [
+      profile.followerCount === 1 ? "follower" : "followers",
+      profile.followerCount,
+    ],
     ["following", profile.followingCount],
   ] as const;
   return (
@@ -75,19 +83,41 @@ function ProfileHeader({ profile, theme }: ProfileWindowProps) {
         </div>
       </div>
       <div {...stylex.props(rendererStyles.overview)}>
-        <div {...stylex.props(rendererStyles.avatar)}>
+        <div
+          {...stylex.props(
+            rendererStyles.avatar,
+            profile.hasActiveStory && rendererStyles.storyAvatar,
+          )}
+        >
           <img
             src={profile.profileImageUrl}
             alt=""
             crossOrigin="anonymous"
-            {...stylex.props(rendererStyles.avatarImage)}
+            {...stylex.props(
+              rendererStyles.avatarImage,
+              profile.hasActiveStory && rendererStyles.storyAvatarImage,
+            )}
           />
         </div>
         <div {...stylex.props(rendererStyles.profileMain)}>
-          {displayName ? (
-            <strong {...stylex.props(rendererStyles.displayName)}>
-              {displayName}
-            </strong>
+          {profile.isMemorialized ? (
+            <span {...stylex.props(rendererStyles.remembering)}>
+              Remembering
+            </span>
+          ) : null}
+          {displayName || pronouns ? (
+            <div {...stylex.props(rendererStyles.nameRow)}>
+              {displayName ? (
+                <strong {...stylex.props(rendererStyles.displayName)}>
+                  {displayName}
+                </strong>
+              ) : null}
+              {pronouns ? (
+                <span {...stylex.props(rendererStyles.pronouns)}>
+                  {pronouns}
+                </span>
+              ) : null}
+            </div>
           ) : null}
           <div {...stylex.props(rendererStyles.stats)}>
             {stats.map(([label, value]) => (
@@ -124,9 +154,17 @@ function ProfileHeader({ profile, theme }: ProfileWindowProps) {
         </p>
         {profile.website ? (
           <span {...stylex.props(rendererStyles.website)}>
-            {profile.website
-              .replace(/^https?:\/\/(?:www\.)?/, "")
-              .replace(/\/$/, "")}
+            <LinkIcon />
+            <span {...stylex.props(rendererStyles.websiteUrl)}>
+              {profile.website
+                .replace(/^https?:\/\/(?:www\.)?/, "")
+                .replace(/\/$/, "")}
+            </span>
+            {profile.additionalLinkCount ? (
+              <span {...stylex.props(rendererStyles.websiteMore)}>
+                and {profile.additionalLinkCount} more
+              </span>
+            ) : null}
           </span>
         ) : null}
         {profile.profileLinks?.length ? (
@@ -188,29 +226,53 @@ function ProfileGallery({ profile }: { profile: InstagramProfile }) {
         </div>
       ) : null}
       <ProfileTabs />
-      <div {...stylex.props(rendererStyles.gridFrame)}>
-        <div {...stylex.props(rendererStyles.postGrid)}>
-          {profile.media.map((item) => (
-            <div key={item.id} {...stylex.props(rendererStyles.postTile)}>
-              <img
-                key={item.thumbnailUrl}
-                src={item.thumbnailUrl}
-                alt=""
-                crossOrigin="anonymous"
-                {...stylex.props(rendererStyles.postImage)}
-                onError={(event) => {
-                  event.currentTarget.hidden = true;
-                }}
-              />
-              <MediaIndicator type={item.type} />
-            </div>
-          ))}
-        </div>
-        <div {...stylex.props(rendererStyles.scroll)} aria-hidden="true">
-          <span {...stylex.props(rendererStyles.scrollArrow)}>▲</span>
-          <span {...stylex.props(rendererStyles.scrollTrack)} />
-          <span {...stylex.props(rendererStyles.scrollArrow)}>▼</span>
-        </div>
+      <div
+        {...stylex.props(
+          rendererStyles.gridFrame,
+          !profile.media.length && rendererStyles.gridFrameEmpty,
+        )}
+      >
+        {profile.media.length ? (
+          <ProfileGrid media={profile.media} />
+        ) : (
+          <div {...stylex.props(rendererStyles.emptyGrid)}>
+            <EmptyGridIcon />
+            No posts yet
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function ProfileGrid({ media }: { media: InstagramProfile["media"] }) {
+  return (
+    <>
+      <div {...stylex.props(rendererStyles.postGrid)}>
+        {media.map((item) => (
+          <div key={item.id} {...stylex.props(rendererStyles.postTile)}>
+            <img
+              key={item.thumbnailUrl}
+              src={item.thumbnailUrl}
+              alt=""
+              crossOrigin="anonymous"
+              {...stylex.props(rendererStyles.postImage)}
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
+            />
+            <MediaIndicator type={item.type} isPinned={item.isPinned} />
+          </div>
+        ))}
+      </div>
+      <div {...stylex.props(rendererStyles.scroll)} aria-hidden="true">
+        <span {...stylex.props(rendererStyles.scrollArrow)}>
+          <ScrollArrowIcon direction="up" />
+        </span>
+        <span {...stylex.props(rendererStyles.scrollTrack)} />
+        <span {...stylex.props(rendererStyles.scrollArrow)}>
+          <ScrollArrowIcon direction="down" />
+        </span>
       </div>
     </>
   );

@@ -44,6 +44,7 @@ const postSchema = z.object({
   id: z.string().min(1),
   displayUrl: imageUrl,
   type: z.enum(["Image", "Video", "Sidecar"]),
+  isPinned: z.boolean().optional().catch(undefined),
 });
 
 function parseProfile(dataset: unknown, username: string): InstagramProfile {
@@ -70,11 +71,19 @@ function parseProfile(dataset: unknown, username: string): InstagramProfile {
       id: post.data.id,
       thumbnailUrl: post.data.displayUrl,
       type: postTypes[post.data.type],
+      isPinned: post.data.isPinned || undefined,
     });
     if (media.length === MAX_PROFILE_MEDIA) break;
   }
   if (user.postsCount > 0 && !media.length)
     throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
+  const links = new Set(
+    [
+      user.externalUrl,
+      ...(user.externalUrls ?? []).map(({ url }) => url),
+    ].filter((url) => url !== undefined),
+  );
+  const [website] = links;
 
   return {
     username: user.username,
@@ -87,8 +96,8 @@ function parseProfile(dataset: unknown, username: string): InstagramProfile {
     isPrivate: false,
     isVerified: user.verified,
     categoryName: user.businessCategoryName?.trim().slice(0, 80),
-    website:
-      user.externalUrl ?? user.externalUrls?.find((link) => link.url)?.url,
+    website,
+    additionalLinkCount: Math.min(Math.max(links.size - 1, 0), 4) || undefined,
     media,
   };
 }

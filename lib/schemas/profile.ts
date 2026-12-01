@@ -9,6 +9,7 @@ const mediaItemSchema = z.object({
   id: z.string().min(1).max(100),
   thumbnailUrl: remoteImageUrl,
   type: z.enum(["image", "video", "carousel"]),
+  isPinned: z.boolean().optional(),
 });
 
 const highlightSchema = z.object({
@@ -32,9 +33,14 @@ export const instagramProfileSchema = z.object({
   followingCount: count,
   isPrivate: z.boolean(),
   isVerified: z.boolean().optional(),
+  isMemorialized: z.boolean().optional(),
+  hasActiveStory: z.boolean().optional(),
+  pronouns: z.array(z.string().min(1).max(20)).max(4).optional(),
   categoryName: z.string().max(80).optional(),
   profileLinks: z.array(profileLinkSchema).max(3).optional(),
   website: z.url({ protocol: /^https?$/, normalize: true }).optional(),
+  // Instagram allows five bio links and shows the first one with "and N more".
+  additionalLinkCount: z.int().min(0).max(4).optional(),
   media: z.preprocess(
     (items) =>
       Array.isArray(items) ? items.slice(0, MAX_PROFILE_MEDIA) : items,

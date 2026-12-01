@@ -20,7 +20,7 @@ export default function CreditsPage() {
           [
             "/third-party-notices.txt",
             "MS Sans Serif",
-            "Regular and bold by lou (CC BY-SA 3.0)",
+            "8pt regular and bold by lou, extended with more characters and 10pt and 12pt sizes (CC BY-SA 3.0)",
           ],
         ].map(([href, name, credit]) => (
           <li key={href} {...stylex.props(siteStyles.contentText)}>

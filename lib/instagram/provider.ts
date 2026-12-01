@@ -8,6 +8,7 @@ import {
   isInstagramMediaHost,
   parseMediaUrl,
 } from "@/lib/instagram/media-hosts";
+import { MOCK_PROFILE_VARIANTS } from "@/lib/instagram/mock-profiles";
 import { parseProfilePage } from "@/lib/instagram/profile-page";
 import {
   InstagramProviderError,
@@ -24,17 +25,12 @@ function mockProfile(username: string): InstagramProfile {
       throw new InstagramProviderError("NOT_FOUND");
     case "provider.off":
       throw new InstagramProviderError("PROVIDER_NOT_CONFIGURED");
-    case "noname.demo":
-      return { ...DEMO_PROFILE, username, displayName: "" };
-    case "dense.demo":
+    default:
       return {
         ...DEMO_PROFILE,
+        ...MOCK_PROFILE_VARIANTS[username.toLowerCase()],
         username,
-        biography:
-          "Building the next strange thing.\nWorking with @aero.archive.\nTallinn, everywhere, all at once.\nMore notes, links, and profile copy.\nOne final line of profile context.",
       };
-    default:
-      return { ...DEMO_PROFILE, username };
   }
 }
 

@@ -1,7 +1,11 @@
 import * as stylex from "@stylexjs/stylex";
 import { memo, type Ref } from "react";
 import { ProfileWindow } from "@/components/renderer/profile-window";
-import { rendererStyles } from "@/components/renderer/renderer.styles";
+import {
+  rendererStyles,
+  win7Fonts,
+  win98Fonts,
+} from "@/components/renderer/renderer.styles";
 import type { InstagramProfile } from "@/lib/schemas/profile";
 import type { RenderSettings } from "@/lib/schemas/settings";
 
@@ -36,7 +40,9 @@ export const StoryRenderer = memo(function StoryRenderer({
         rendererStyles.canvas,
         rendererStyles.canvasColor(settings.backgroundColor),
         theme === "win98" && rendererStyles.canvasWin98,
+        theme === "win98" && win98Fonts,
         theme === "win7" && rendererStyles.canvasWin7,
+        theme === "win7" && win7Fonts,
         gradient && rendererStyles.gradientCanvas(settings.backgroundColor),
       )}
     >

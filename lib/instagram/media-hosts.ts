@@ -32,9 +32,10 @@ export function parseMediaUrl(
       return url;
     }
   } catch {
-    // Providers sometimes return unusable thumbnails.
+    return undefined;
   }
 }
+
 export function isPublicAddress(address: string): boolean {
   return ipaddr.process(address).range() === "unicast";
 }

@@ -14,7 +14,7 @@ export const DEMO_PROFILE: InstagramProfile = {
   isVerified: true,
   categoryName: "Digital creator",
   profileLinks: [
-    { kind: "threads", label: "@aero.archive" },
+    { kind: "threads", label: "aero.archive" },
     { kind: "group", label: "Aero Club" },
   ],
   website: "https://example.com/aero-archive",

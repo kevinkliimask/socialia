@@ -152,6 +152,124 @@ test("fills a three-column grid with portrait posts and crops it to the availabl
   await expect(dense.last()).not.toBeInViewport({ ratio: 0.99 });
 });
 
+test("keeps empty, short, long and crowded profiles inside the window", async ({
+  page,
+}, testInfo) => {
+  await page.setExtraHTTPHeaders({
+    "x-test-client-ip": `198.51.100.${testInfo.project.name === "webkit" ? 2 : 1}`,
+  });
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto("/");
+  const field = page.getByRole("textbox", { name: "Instagram profile" });
+  async function load(handle: string) {
+    await field.fill(handle);
+    await field.press("Enter");
+    const preview = artwork(page, handle);
+    await expect(preview).toBeVisible();
+    return preview;
+  }
+  const windowRatio = (preview: Locator) =>
+    preview.evaluate((canvas) => {
+      const { width, height } = (
+        canvas.lastElementChild as HTMLElement
+      ).getBoundingClientRect();
+      return width / height;
+    });
+  const firstPostTop = async (preview: Locator) =>
+    (await bounds(preview.locator('img[src*="/demo/post-"]').first())).top;
+  const defaultTop = await firstPostTop(artwork(page));
+
+  const empty = await load("empty.demo");
+  await expect(empty.getByText("No posts yet", { exact: true })).toBeVisible();
+  await expect(empty.locator('img[src*="/demo/post-"]')).toHaveCount(0);
+
+  const few = await load("few.demo");
+  await expect(few.locator('img[src*="/demo/post-"]')).toHaveCount(2);
+  expect(await firstPostTop(few)).toBeCloseTo(defaultTop, 0);
+
+  const crowded = await load("highlights.demo");
+  const covers = crowded.locator('img[src*="/demo/highlight-"]');
+  await expect(covers).toHaveCount(8);
+  const [firstCover, lastCover, frame] = await Promise.all([
+    bounds(covers.first()),
+    bounds(covers.last()),
+    crowded.evaluate((canvas) =>
+      (canvas.lastElementChild as HTMLElement).getBoundingClientRect().toJSON(),
+    ),
+  ]);
+  expect(lastCover.width).toBeCloseTo(firstCover.width, 1);
+  expect(lastCover.left).toBeGreaterThan(frame.right);
+
+  const long = await load("long.demo");
+  await expect(long.getByText("they/them", { exact: true })).toBeVisible();
+  expect(await windowRatio(long)).toBeCloseTo(1206 / 2622, 2);
+});
+
+test("draws accented artwork text with the Windows 98 bitmap fonts", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium reports drawn fonts.");
+  await page.setExtraHTTPHeaders({ "x-test-client-ip": "198.51.100.3" });
+  await page.goto("/");
+  const field = page.getByRole("textbox", { name: "Instagram profile" });
+  await field.fill("intl.demo");
+  await field.press("Enter");
+  const preview = artwork(page, "intl.demo");
+  await expect(preview.getByText("Ülle Õunapuu-Šimkūnaitė")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const texts = await preview.evaluate((canvas) => {
+    const found: string[] = [];
+    for (const element of canvas.querySelectorAll("*")) {
+      const text = [...element.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent ?? "")
+        .join("")
+        .trim();
+      if (!text) continue;
+      element.setAttribute("data-font-probe", String(found.length));
+      found.push(text);
+    }
+    return found;
+  });
+  expect(texts).toContain("Ålborg");
+  const session = await page.context().newCDPSession(page);
+  await session.send("DOM.enable");
+  await session.send("CSS.enable");
+  const { root } = await session.send("DOM.getDocument", { depth: -1 });
+  const fallbacks: string[] = [];
+  for (const [index, text] of texts.entries()) {
+    const { nodeId } = await session.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: `[data-font-probe="${index}"]`,
+    });
+    const { fonts } = await session.send("CSS.getPlatformFontsForNode", {
+      nodeId,
+    });
+    for (const { familyName } of fonts) {
+      if (!/^MS Sans Serif( 10| 12)?$/.test(familyName)) {
+        fallbacks.push(`${text}: ${familyName}`);
+      }
+    }
+  }
+  expect(fallbacks).toEqual([]);
+});
+
+test("keeps the footer at the bottom of short pages", async ({ page }) => {
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/credits");
+    const footer = await bounds(page.getByRole("contentinfo"));
+    expect(footer.bottom).toBeCloseTo(height, 0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBe(height);
+  }
+});
+
 for (const [width, height, stacked] of [
   [320, 900, true],
   [844, 390, true],

@@ -27,8 +27,12 @@ const headerSchema = z.object({
   following_count: count,
   all_media_count: count.nullish(),
   is_verified: z.boolean().optional(),
+  is_memorialized: z.boolean().optional(),
+  latest_reel_media: z.number().nullish(),
+  pronouns: z.array(z.string()).nullish().catch(undefined),
   category_name: z.string().nullish(),
   show_text_post_app_badge: z.boolean().optional(),
+  text_post_app_badge_label: z.string().nullish(),
   bio_links: z.array(z.object({ url: website.catch(undefined) })).nullish(),
   lox_highlights_connection: z.unknown(),
 });
@@ -54,6 +58,8 @@ const highlight = z
     label: node.title.slice(0, 30),
     coverUrl: node.cover_media_cropped_thumbnail_url,
   }));
+
+const STORY_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -115,6 +121,7 @@ function publishedPostCount(description = "") {
 export function parseProfilePage(
   html: string,
   username: string,
+  now = Date.now(),
 ): InstagramProfile {
   const { records, explicitMissing, description } = readPage(html);
   const identity = records.find(
@@ -146,6 +153,14 @@ export function parseProfilePage(
   );
   if (postCount && !media.length)
     throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
+  const links = (user.bio_links ?? []).flatMap((link) =>
+    link.url ? [link.url] : [],
+  );
+  const pronouns = (user.pronouns ?? [])
+    .map((pronoun) => pronoun.trim().slice(0, 20))
+    .filter(Boolean)
+    .slice(0, 4);
+  const threadsLabel = user.text_post_app_badge_label?.trim() || user.username;
 
   return {
     username: user.username,
@@ -154,14 +169,22 @@ export function parseProfilePage(
     profileImageUrl: user.profile_pic_url,
     isPrivate: false,
     isVerified: user.is_verified,
+    isMemorialized: user.is_memorialized,
+    // Instagram reports when the newest story was posted. Stories last a day.
+    hasActiveStory: user.latest_reel_media
+      ? user.latest_reel_media * 1000 > now - STORY_LIFETIME_MS
+      : undefined,
+    pronouns: pronouns.length ? pronouns : undefined,
     postCount,
     followerCount: user.follower_count,
     followingCount: user.following_count,
     categoryName: user.category_name?.trim().slice(0, 80),
     profileLinks: user.show_text_post_app_badge
-      ? [{ kind: "threads", label: `@${user.username}` }]
+      ? [{ kind: "threads", label: threadsLabel.slice(0, 50) }]
       : undefined,
-    website: user.bio_links?.find((link) => link.url)?.url,
+    website: links[0],
+    additionalLinkCount:
+      Math.min(Math.max(links.length - 1, 0), 4) || undefined,
     highlights: readEdges(user.lox_highlights_connection, highlight, 8),
     media,
   };

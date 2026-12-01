@@ -370,7 +370,7 @@ export const generatorStyles = stylex.create({
     left: 0,
     position: "absolute",
     top: 0,
-    // Divide the stage width by the artwork width on browsers without typed CSS division.
+    // Unitless width ratio for browsers without CSS length division.
     transform: "scale(tan(atan2(100cqw, 1080px)))",
     transformOrigin: "top left",
     width: 1080,

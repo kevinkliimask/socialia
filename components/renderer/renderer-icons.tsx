@@ -100,18 +100,100 @@ export function VerifiedIcon({ theme }: { theme: Theme }) {
   );
 }
 
-export function BackIcon() {
+/** Draws pixel art from `[x, y, width, height]` cells. */
+function PixelGlyph({
+  cells,
+  size,
+  style,
+}: {
+  cells: readonly (readonly [number, number, number, number])[];
+  size: number;
+  style: stylex.StyleXStyles;
+}) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
-      {...stylex.props(rendererStyles.profileNavIcon)}
+      {...stylex.props(style)}
     >
-      <path d="m16 5-8 7 8 7" />
+      {cells.map(([x, y, width, height]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} />
+      ))}
     </svg>
   );
 }
+
+// A one-cell staircase, like the angle brackets in Windows 98 bitmap fonts.
+const BACK_CELLS = [
+  [6, 2, 1, 1],
+  [5, 3, 1, 1],
+  [4, 4, 1, 1],
+  [3, 5, 1, 1],
+  [4, 6, 1, 1],
+  [5, 7, 1, 1],
+  [6, 8, 1, 1],
+] as const;
+
+export function BackIcon() {
+  return (
+    <PixelGlyph cells={BACK_CELLS} size={11} style={rendererStyles.backIcon} />
+  );
+}
+
+const LINK_CELLS = [
+  [2, 2, 3, 1],
+  [1, 3, 1, 5],
+  [2, 8, 3, 1],
+  [7, 2, 3, 1],
+  [10, 3, 1, 5],
+  [7, 8, 3, 1],
+  [4, 5, 4, 1],
+] as const;
+
+export function LinkIcon() {
+  return (
+    <PixelGlyph cells={LINK_CELLS} size={12} style={rendererStyles.linkGlyph} />
+  );
+}
+
+const SCROLL_ARROW_CELLS = {
+  up: [
+    [2, 1, 1, 1],
+    [1, 2, 3, 1],
+    [0, 3, 5, 1],
+  ],
+  down: [
+    [0, 1, 5, 1],
+    [1, 2, 3, 1],
+    [2, 3, 1, 1],
+  ],
+} as const;
+
+export function ScrollArrowIcon({ direction }: { direction: "up" | "down" }) {
+  return (
+    <PixelGlyph
+      cells={SCROLL_ARROW_CELLS[direction]}
+      size={5}
+      style={rendererStyles.scrollIcon}
+    />
+  );
+}
+
+// The close button glyph from the Windows 98 title bar.
+const CLOSE_CELLS = [
+  [0, 0, 2, 1],
+  [6, 0, 2, 1],
+  [1, 1, 2, 1],
+  [5, 1, 2, 1],
+  [2, 2, 4, 1],
+  [3, 3, 2, 1],
+  [2, 4, 4, 1],
+  [1, 5, 2, 1],
+  [5, 5, 2, 1],
+  [0, 6, 2, 1],
+  [6, 6, 2, 1],
+] as const;
 
 export function MoreIcon() {
   return (
@@ -246,9 +328,25 @@ export function ProfileTabs() {
 
 export function MediaIndicator({
   type,
+  isPinned,
 }: {
   type: "image" | "video" | "carousel";
+  isPinned?: boolean;
 }) {
+  if (isPinned) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        {...stylex.props(
+          rendererStyles.mediaIndicator,
+          rendererStyles.pinIndicator,
+        )}
+      >
+        <path d="M9 2h6v2h-1v6l3 3v2h-4v7h-2v-7H7v-2l3-3V4H9Z" />
+      </svg>
+    );
+  }
   if (type === "image") return null;
   return (
     <svg
@@ -264,6 +362,20 @@ export function MediaIndicator({
       ) : (
         <path d="M7 3h14v14H7ZM3 7v14h14" />
       )}
+    </svg>
+  );
+}
+
+export function EmptyGridIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      {...stylex.props(rendererStyles.emptyGridIcon)}
+    >
+      <path d="M8 6 10 3h4l2 3h5v13H3V6Z" />
+      <circle cx="12" cy="12.5" r="3.5" />
     </svg>
   );
 }
@@ -290,6 +402,12 @@ export function WindowControls({ theme }: { theme: Theme }) {
             <span {...stylex.props(rendererStyles.minimizeGlyph)} />
           ) : control === "maximize" ? (
             <span {...stylex.props(rendererStyles.maximizeGlyph)} />
+          ) : theme === "win98" ? (
+            <PixelGlyph
+              cells={CLOSE_CELLS}
+              size={8}
+              style={rendererStyles.closeIcon}
+            />
           ) : (
             <span {...stylex.props(rendererStyles.closeGlyph)}>×</span>
           )}

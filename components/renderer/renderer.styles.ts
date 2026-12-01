@@ -1,5 +1,27 @@
 import * as stylex from "@stylexjs/stylex";
+import { rendererFonts } from "@/components/renderer/renderer-fonts.stylex";
 import { retroTokens } from "@/components/renderer/retro-tokens.stylex";
+
+// The Windows 98 theme draws text with the 8pt, 10pt and 12pt MS Sans Serif
+// bitmaps (11, 13 and 16 pixel ems) at 2px per font pixel, so every font pixel
+// lands on whole device pixels in the 1x, 2x and 3x exports. Line heights leave
+// the same whole number of pixels above and below each line.
+const TEXT = 22;
+const TEXT_LINE = "30px";
+const TEXT_MEDIUM = 26;
+const TEXT_MEDIUM_LINE = "36px";
+const TEXT_LARGE = 32;
+const TEXT_LARGE_LINE = "40px";
+
+export const win98Fonts = stylex.createTheme(rendererFonts, {
+  medium: '"MS Sans Serif 10", Arial, sans-serif',
+  large: '"MS Sans Serif 12", Arial, sans-serif',
+});
+
+export const win7Fonts = stylex.createTheme(rendererFonts, {
+  medium: '"Segoe UI", Tahoma, sans-serif',
+  large: '"Segoe UI", Tahoma, sans-serif',
+});
 
 export const rendererStyles = stylex.create({
   canvas: {
@@ -44,6 +66,8 @@ export const rendererStyles = stylex.create({
     marginBlock: 0,
     marginInline: "auto",
     maxWidth: "100%",
+    // Long unbroken names must not widen the window past its aspect ratio.
+    minWidth: 0,
     padding: 3,
     position: "relative",
     width: "auto",
@@ -98,7 +122,8 @@ export const rendererStyles = stylex.create({
     alignItems: "center",
     color: "#fff",
     display: "flex",
-    fontSize: 28,
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
     fontWeight: 700,
     gap: 9,
   },
@@ -181,6 +206,11 @@ export const rendererStyles = stylex.create({
     height: 9,
     width: 10,
   },
+  closeIcon: {
+    fill: "currentColor",
+    height: 10,
+    width: 10,
+  },
   closeGlyph: {
     fontFamily: "inherit",
     fontSize: 18,
@@ -231,7 +261,8 @@ export const rendererStyles = stylex.create({
     boxSizing: "border-box",
     display: "flex",
     flex: "none",
-    fontSize: 25,
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
     gap: 42,
     height: 56,
     paddingInline: 26,
@@ -252,7 +283,8 @@ export const rendererStyles = stylex.create({
     boxSizing: "border-box",
     display: "grid",
     flex: "none",
-    fontSize: 32,
+    fontFamily: rendererFonts.large,
+    fontSize: TEXT_LARGE,
     gap: 16,
     gridTemplateColumns: "104px minmax(0, 1fr) 104px",
     height: 76,
@@ -278,12 +310,17 @@ export const rendererStyles = stylex.create({
   },
   profileNavIcon: {
     fill: "none",
-    height: 26,
+    height: 24,
     stroke: "currentColor",
     strokeLinecap: "square",
     strokeLinejoin: "miter",
     strokeWidth: 2,
-    width: 26,
+    width: 24,
+  },
+  backIcon: {
+    fill: "currentColor",
+    height: 22,
+    width: 22,
   },
   handle: {
     alignItems: "center",
@@ -341,9 +378,21 @@ export const rendererStyles = stylex.create({
     padding: 6,
     width: 170,
   },
+  storyAvatar: {
+    backgroundImage:
+      "linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5)",
+    boxShadow: "none",
+    padding: 6,
+  },
+  storyAvatarImage: {
+    borderColor: "#c0c0c0",
+    borderStyle: "solid",
+    borderWidth: 5,
+  },
   avatarImage: {
     backgroundColor: "#cde",
     borderRadius: "50%",
+    boxSizing: "border-box",
     display: "block",
     height: "100%",
     imageRendering: "auto",
@@ -357,13 +406,31 @@ export const rendererStyles = stylex.create({
     justifyContent: "center",
     minWidth: 0,
   },
+  remembering: {
+    color: "#4b4b51",
+    fontSize: TEXT,
+    lineHeight: TEXT_LINE,
+  },
+  nameRow: {
+    alignItems: "baseline",
+    display: "flex",
+    gap: 12,
+    marginBottom: 16,
+    minWidth: 0,
+  },
   displayName: {
-    display: "block",
-    fontSize: 28,
-    marginBottom: 22,
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
+    lineHeight: TEXT_MEDIUM_LINE,
+    minWidth: 0,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
+  },
+  pronouns: {
+    color: "#4b4b51",
+    flex: "none",
+    fontSize: TEXT,
   },
   stats: {
     boxSizing: "border-box",
@@ -381,25 +448,26 @@ export const rendererStyles = stylex.create({
     display: "block",
   },
   statValue: {
-    fontSize: 36,
+    fontFamily: rendererFonts.large,
+    fontSize: TEXT_LARGE,
     fontWeight: 400,
-    lineHeight: 1.1,
+    lineHeight: TEXT_LARGE_LINE,
   },
   statLabel: {
-    fontSize: 22,
-    marginTop: 4,
+    fontSize: TEXT,
+    lineHeight: TEXT_LINE,
   },
   details: {
     backgroundColor: "#c0c0c0",
     boxSizing: "border-box",
-    flex: 1,
+    flex: "none",
     paddingBottom: 18,
     paddingInline: 38,
   },
   category: {
     color: "#4b4b51",
-    fontSize: 23,
-    lineHeight: 1.35,
+    fontSize: TEXT,
+    lineHeight: TEXT_LINE,
     marginBottom: 2,
     marginInline: 0,
     marginTop: 0,
@@ -408,8 +476,9 @@ export const rendererStyles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 5,
     display: "-webkit-box",
-    fontSize: 27,
-    lineHeight: 1.35,
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
+    lineHeight: TEXT_MEDIUM_LINE,
     margin: 0,
     overflow: "hidden",
     whiteSpace: "pre-line",
@@ -417,21 +486,37 @@ export const rendererStyles = stylex.create({
   bioMention: {
     color: "#07548a",
     textDecorationLine: "underline",
-    textDecorationThickness: 1,
-    textUnderlineOffset: 3,
+    textDecorationThickness: 2,
+    textUnderlineOffset: 4,
   },
   website: {
+    alignItems: "center",
     color: "#07548a",
-    display: "block",
-    fontSize: 27,
+    display: "flex",
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
     fontWeight: 700,
-    marginTop: 10,
+    gap: 8,
+    lineHeight: TEXT_MEDIUM_LINE,
+    marginTop: 8,
+    minWidth: 0,
+    whiteSpace: "nowrap",
+  },
+  websiteUrl: {
     overflow: "hidden",
     textDecorationLine: "underline",
-    textDecorationThickness: 1,
+    textDecorationThickness: 2,
     textOverflow: "ellipsis",
-    textUnderlineOffset: 3,
-    whiteSpace: "nowrap",
+    textUnderlineOffset: 4,
+  },
+  websiteMore: {
+    flex: "none",
+  },
+  linkGlyph: {
+    fill: "currentColor",
+    flex: "none",
+    height: 24,
+    width: 24,
   },
   profileLinks: {
     display: "flex",
@@ -445,7 +530,7 @@ export const rendererStyles = stylex.create({
     boxShadow: retroTokens.raisedShadow,
     boxSizing: "border-box",
     display: "flex",
-    fontSize: 21,
+    fontSize: TEXT,
     fontWeight: 700,
     gap: 7,
     height: 44,
@@ -479,7 +564,8 @@ export const rendererStyles = stylex.create({
     boxSizing: "border-box",
     color: "#111",
     display: "flex",
-    fontSize: 29,
+    fontFamily: rendererFonts.medium,
+    fontSize: TEXT_MEDIUM,
     fontWeight: 700,
     justifyContent: "center",
     minHeight: 58,
@@ -537,7 +623,7 @@ export const rendererStyles = stylex.create({
     paddingTop: 10,
   },
   highlight: {
-    fontSize: 18,
+    flex: "none",
     textAlign: "center",
     width: 96,
   },
@@ -566,9 +652,11 @@ export const rendererStyles = stylex.create({
   highlightLabel: {
     color: "#222",
     display: "block",
-    fontSize: 22,
+    fontSize: TEXT,
     fontWeight: 700,
-    lineHeight: 1.15,
+    // Accents above 8pt capitals reach 4px above the font's ascent, so this
+    // clipped line keeps 4px of leading instead of 3px.
+    lineHeight: "32px",
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -627,11 +715,39 @@ export const rendererStyles = stylex.create({
     borderStyle: "inset",
     borderWidth: 2,
     boxSizing: "border-box",
-    flex: "none",
+    flex: 1,
     minHeight: 0,
     overflow: "hidden",
     paddingRight: 22,
     position: "relative",
+  },
+  gridFrameEmpty: {
+    paddingRight: 0,
+  },
+  emptyGrid: {
+    alignItems: "center",
+    color: "#303030",
+    display: "flex",
+    flexDirection: "column",
+    fontFamily: rendererFonts.large,
+    fontSize: TEXT_LARGE,
+    fontWeight: 700,
+    gap: 18,
+    paddingTop: 96,
+  },
+  emptyGridIcon: {
+    borderColor: "currentColor",
+    borderRadius: "50%",
+    borderStyle: "solid",
+    borderWidth: 4,
+    boxSizing: "border-box",
+    fill: "none",
+    height: 132,
+    padding: 28,
+    stroke: "currentColor",
+    strokeLinejoin: "miter",
+    strokeWidth: 1.5,
+    width: 132,
   },
   postGrid: {
     backgroundColor: "#c0c0c0",
@@ -675,6 +791,10 @@ export const rendererStyles = stylex.create({
     fill: "#fff",
     stroke: "#fff",
   },
+  pinIndicator: {
+    fill: "#fff",
+    stroke: "none",
+  },
   scroll: {
     alignItems: "center",
     backgroundColor: "#ddd",
@@ -686,7 +806,6 @@ export const rendererStyles = stylex.create({
     color: "#111",
     display: "flex",
     flexDirection: "column",
-    fontSize: 13,
     position: "absolute",
     right: 0,
     top: 0,
@@ -701,6 +820,11 @@ export const rendererStyles = stylex.create({
     height: 24,
     placeItems: "center",
     width: 21,
+  },
+  scrollIcon: {
+    fill: "currentColor",
+    height: 10,
+    width: 10,
   },
   scrollTrack: {
     backgroundImage:

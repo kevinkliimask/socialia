@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:fonts": "uv run fonts/build.py",
     "start": "next start",
     "check": "biome check .",
     "check:fix": "biome check --write .",

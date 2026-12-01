@@ -19,6 +19,9 @@ export const siteStyles = stylex.create({
   },
   main: {
     display: "flow-root",
+    // Fills the space above the footer, so short pages keep the footer at the
+    // bottom of the viewport.
+    flexGrow: 1,
   },
   skipLink: {
     backgroundColor: "white",
@@ -31,7 +34,10 @@ export const siteStyles = stylex.create({
     zIndex: 2,
   },
   siteWrap: {
+    display: "flex",
+    flexDirection: "column",
     marginInline: "auto",
+    minHeight: stylex.firstThatWorks("100dvh", "100vh"),
     position: "relative",
     width: {
       default: "min(1460px, calc(100% - 40px))",
