@@ -10,6 +10,7 @@ import {
 } from "@/lib/schemas/input";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
   const limited = await rateLimit(request, "profile");
@@ -19,7 +20,12 @@ export async function GET(request: Request) {
       new URL(request.url).searchParams.get("username"),
     );
     const profile = await getInstagramProfile(username);
-    return Response.json(profile, { headers });
+    return Response.json(profile, {
+      headers: {
+        ...headers,
+        "Vercel-CDN-Cache-Control": "public, s-maxage=300",
+      },
+    });
   } catch (error) {
     if (error instanceof InstagramInputError)
       return Response.json(
@@ -31,6 +37,7 @@ export async function GET(request: Request) {
         NOT_FOUND: 404,
         PRIVATE_PROFILE: 403,
         RATE_LIMITED: 503,
+        IMPORT_ALLOWANCE_REACHED: 503,
         UPSTREAM_LOGIN_REQUIRED: 503,
         PROVIDER_NOT_CONFIGURED: 503,
         PROVIDER_UNAVAILABLE: 502,

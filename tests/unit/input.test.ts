@@ -5,6 +5,7 @@ describe("Instagram username normalization", () => {
   test.each([
     ["socialia.demo", "socialia.demo"],
     ["@socialia_demo", "socialia_demo"],
+    ["https://www.instagram.com/Socialia.Demo/", "socialia.demo"],
     ["my.instagram.community", "my.instagram.community"],
     ["instagram.com/socialia.demo", "socialia.demo"],
     ["www.instagram.com/socialia.demo/", "socialia.demo"],

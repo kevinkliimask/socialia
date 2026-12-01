@@ -80,5 +80,5 @@ export function normalizeInstagramUsername(rawValue: unknown): string {
       "Usernames may contain letters, numbers, periods, and underscores.",
     );
   }
-  return username;
+  return username.toLowerCase();
 }

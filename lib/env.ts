@@ -18,6 +18,10 @@ const enabledWindowsStylesSchema = z
   .pipe(z.tuple([theme], theme));
 
 const schema = z.object({
+  APIFY_TOKEN: z.string().trim().min(1).optional(),
+  INSTAGRAM_PROFILE_PROVIDER: z
+    .enum(["apify", "scrape", "http", "mock"])
+    .default("apify"),
   ENABLED_WINDOWS_STYLES: enabledWindowsStylesSchema,
   NEXT_PUBLIC_SITE_URL: z
     .url({ protocol: /^https?$/ })
@@ -29,6 +33,9 @@ const schema = z.object({
 
 const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const env = schema.parse({
+  APIFY_TOKEN: process.env.APIFY_TOKEN || undefined,
+  INSTAGRAM_PROFILE_PROVIDER:
+    process.env.INSTAGRAM_PROFILE_PROVIDER || undefined,
   ENABLED_WINDOWS_STYLES: process.env.ENABLED_WINDOWS_STYLES,
   NEXT_PUBLIC_SITE_URL:
     process.env.NEXT_PUBLIC_SITE_URL ||

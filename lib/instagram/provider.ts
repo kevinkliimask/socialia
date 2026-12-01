@@ -1,6 +1,8 @@
 import "server-only";
 
 import { DEMO_PROFILE } from "@/lib/demo-profile";
+import { env } from "@/lib/env";
+import { fetchApifyProfile } from "@/lib/instagram/apify";
 import {
   isConfiguredMediaHost,
   isInstagramMediaHost,
@@ -62,13 +64,14 @@ function instagramRequest(username: string) {
   };
 }
 
-export async function getInstagramProfile(
+async function loadProfile(
   username: string,
-): Promise<InstagramProfile> {
-  const source = process.env.INSTAGRAM_PROFILE_PROVIDER || "scrape";
-  if (source === "mock") return mockProfile(username);
-  if (source !== "http" && source !== "scrape") {
-    throw new InstagramProviderError("PROVIDER_NOT_CONFIGURED");
+  source: "apify" | "http" | "scrape",
+) {
+  if (source === "apify") {
+    if (!env.APIFY_TOKEN)
+      throw new InstagramProviderError("PROVIDER_NOT_CONFIGURED");
+    return fetchApifyProfile(username, env.APIFY_TOKEN);
   }
 
   const { url, headers } =
@@ -81,11 +84,17 @@ export async function getInstagramProfile(
     signal: AbortSignal.timeout(source === "http" ? 6_000 : 8_000),
   });
   const body = await readProfileBody(response, source);
-  const profile =
-    source === "http"
-      ? parseAdapterProfile(JSON.parse(body), username)
-      : parseProfilePage(body, username);
+  return source === "http"
+    ? parseAdapterProfile(JSON.parse(body), username)
+    : parseProfilePage(body, username);
+}
 
+export async function getInstagramProfile(
+  username: string,
+): Promise<InstagramProfile> {
+  const source = env.INSTAGRAM_PROFILE_PROVIDER;
+  if (source === "mock") return mockProfile(username);
+  const profile = await loadProfile(username, source);
   const allowsHost =
     source === "http" ? isConfiguredMediaHost : isInstagramMediaHost;
   function proxyImage(value: string) {

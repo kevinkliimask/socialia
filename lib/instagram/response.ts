@@ -6,7 +6,9 @@ export const providerMessages = {
   NOT_FOUND: "That public profile could not be found.",
   PRIVATE_PROFILE: "That profile is private, so Socialia cannot import it.",
   RATE_LIMITED:
-    "Instagram is limiting profile lookups. Please wait a moment and try again.",
+    "The provider is limiting profile lookups. Please wait a moment and try again.",
+  IMPORT_ALLOWANCE_REACHED:
+    "The profile import allowance has been reached. You can still download the current preview.",
   UPSTREAM_LOGIN_REQUIRED:
     "Instagram requires sign-in for requests from this server. You can still download the current preview.",
   PROVIDER_NOT_CONFIGURED:
