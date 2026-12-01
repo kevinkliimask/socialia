@@ -330,7 +330,7 @@ export const rendererStyles = stylex.create({
     minWidth: 0,
   },
   handleText: {
-    fontWeight: 400,
+    fontWeight: 700,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -369,13 +369,13 @@ export const rendererStyles = stylex.create({
   },
   avatar: {
     backgroundColor: "#c0c0c0",
-    borderRadius: "50%",
+    // A sunken Windows 98 picture well, with 2px bevel lines.
     boxShadow:
-      "inset -2px -2px #606060, inset 2px 2px #fff, inset -4px -4px #909090, inset 4px 4px #dfdfdf",
+      "inset -2px -2px #fff, inset 2px 2px #808080, inset -4px -4px #dfdfdf, inset 4px 4px #0a0a0a",
     boxSizing: "border-box",
     flex: "none",
     height: 170,
-    padding: 6,
+    padding: 4,
     width: 170,
   },
   storyAvatar: {
@@ -391,7 +391,6 @@ export const rendererStyles = stylex.create({
   },
   avatarImage: {
     backgroundColor: "#cde",
-    borderRadius: "50%",
     boxSizing: "border-box",
     display: "block",
     height: "100%",
@@ -450,7 +449,7 @@ export const rendererStyles = stylex.create({
   statValue: {
     fontFamily: rendererFonts.large,
     fontSize: TEXT_LARGE,
-    fontWeight: 400,
+    fontWeight: 700,
     lineHeight: TEXT_LARGE_LINE,
   },
   statLabel: {
@@ -628,11 +627,10 @@ export const rendererStyles = stylex.create({
     width: 96,
   },
   highlightCover: {
-    backgroundColor: "#eee",
-    borderColor: "#999",
-    borderRadius: "50%",
-    borderStyle: "solid",
-    borderWidth: 2,
+    backgroundColor: "#c0c0c0",
+    // A sunken Windows 98 picture well, with 2px bevel lines.
+    boxShadow:
+      "inset -2px -2px #fff, inset 2px 2px #808080, inset -4px -4px #dfdfdf, inset 4px 4px #0a0a0a",
     boxSizing: "border-box",
     display: "block",
     height: 86,
@@ -642,7 +640,6 @@ export const rendererStyles = stylex.create({
     width: 86,
   },
   highlightImage: {
-    borderRadius: "50%",
     display: "block",
     height: "100%",
     imageRendering: "auto",
@@ -653,7 +650,6 @@ export const rendererStyles = stylex.create({
     color: "#222",
     display: "block",
     fontSize: TEXT,
-    fontWeight: 700,
     // Accents above 8pt capitals reach 4px above the font's ascent, so this
     // clipped line keeps 4px of leading instead of 3px.
     lineHeight: "32px",
