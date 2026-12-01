@@ -7,6 +7,8 @@ export const providerMessages = {
   PRIVATE_PROFILE: "That profile is private, so Socialia cannot import it.",
   RATE_LIMITED:
     "Instagram is limiting profile lookups. Please wait a moment and try again.",
+  UPSTREAM_LOGIN_REQUIRED:
+    "Instagram requires sign-in for requests from this server. You can still download the current preview.",
   PROVIDER_NOT_CONFIGURED:
     "Live Instagram import is not configured on this deployment.",
   PROVIDER_UNAVAILABLE:
@@ -53,6 +55,16 @@ export async function readProfileBody(
     if (source === "http" && status === 404)
       throw new InstagramProviderError("NOT_FOUND");
     if (status === 429) throw new InstagramProviderError("RATE_LIMITED");
+    const location = response.headers.get("location");
+    if (location && status >= 300 && status < 400) {
+      const target = URL.parse(location, "https://www.instagram.com");
+      if (
+        target?.origin === "https://www.instagram.com" &&
+        /^\/accounts\/login\/?$/.test(target.pathname)
+      ) {
+        throw new InstagramProviderError("UPSTREAM_LOGIN_REQUIRED");
+      }
+    }
     throw new InstagramProviderError("PROVIDER_UNAVAILABLE");
   }
   const bytes = await readCappedBytes(

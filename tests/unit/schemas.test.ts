@@ -66,3 +66,19 @@ test("maps bodyless or non-JSON HTTP errors and known adapter responses", async 
     ),
   ).rejects.toThrow("usable public profile");
 });
+
+test("distinguishes an Instagram login redirect from other upstream redirects", async () => {
+  for (const location of [
+    "/accounts/login/?next=%2Fnasa%2F",
+    "https://www.instagram.com/accounts/login/",
+  ]) {
+    const response = new Response(null, { status: 302, headers: { location } });
+    await expect(readProfileBody(response, "scrape")).rejects.toThrow(
+      "Instagram requires sign-in for requests from this server",
+    );
+  }
+  const other = Response.redirect("https://example.com/accounts/login/");
+  await expect(readProfileBody(other, "scrape")).rejects.toThrow(
+    "usable public profile",
+  );
+});

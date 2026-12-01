@@ -77,7 +77,7 @@ export async function getInstagramProfile(
     cache: "no-store",
     credentials: "omit",
     headers,
-    redirect: "error",
+    redirect: source === "scrape" ? "manual" : "error",
     signal: AbortSignal.timeout(source === "http" ? 6_000 : 8_000),
   });
   const body = await readProfileBody(response, source);

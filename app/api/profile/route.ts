@@ -31,6 +31,7 @@ export async function GET(request: Request) {
         NOT_FOUND: 404,
         PRIVATE_PROFILE: 403,
         RATE_LIMITED: 503,
+        UPSTREAM_LOGIN_REQUIRED: 503,
         PROVIDER_NOT_CONFIGURED: 503,
         PROVIDER_UNAVAILABLE: 502,
       }[error.code];

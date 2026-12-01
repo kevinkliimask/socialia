@@ -17,7 +17,7 @@ Open `http://localhost:3000`. The built-in demo uses local images and exports in
 
 ## Configuration
 
-The default importer reads the signed-out public Instagram profile page. Instagram controls which profile data is available. Use `mock` for local testing. [Environment settings](.env.example)
+The default importer reads signed-out public Instagram profile pages. Instagram currently requires sign-in for requests from the hosted demo on Vercel. Visitors can still export the demo artwork. Use `mock` for local testing. [Environment settings](.env.example)
 
 The optional HTTP provider receives a GET request with a `username` query parameter and bearer token. Return profile JSON and list your image hostnames in `INSTAGRAM_MEDIA_ALLOWED_HOSTS`. [Profile schema](lib/schemas/profile.ts) · [Error responses](lib/instagram/response.ts)
 
