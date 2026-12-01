@@ -1,0 +1,10 @@
+.next/
+node_modules/
+.env*
+!.env.example
+playwright-report/
+test-results/
+work/
+outputs/
+*.tsbuildinfo
+*.log
