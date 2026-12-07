@@ -35,6 +35,7 @@ export async function GET(request: Request) {
     if (error instanceof InstagramProviderError) {
       const status = {
         NOT_FOUND: 404,
+        MOCK_PROFILE_NOT_FOUND: 404,
         PRIVATE_PROFILE: 403,
         RATE_LIMITED: 503,
         IMPORT_ALLOWANCE_REACHED: 503,

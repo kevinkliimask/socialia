@@ -4,6 +4,8 @@ import { instagramProfileSchema } from "@/lib/schemas/profile";
 
 export const providerMessages = {
   NOT_FOUND: "That public profile could not be found.",
+  MOCK_PROFILE_NOT_FOUND:
+    "Mock mode only imports demo profiles. Try @aero.archive.",
   PRIVATE_PROFILE: "That profile is private, so Socialia cannot import it.",
   RATE_LIMITED:
     "The provider is limiting profile lookups. Please wait a moment and try again.",

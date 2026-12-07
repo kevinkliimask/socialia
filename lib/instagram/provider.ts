@@ -18,7 +18,9 @@ import {
 import type { InstagramProfile } from "@/lib/schemas/profile";
 
 function mockProfile(username: string): InstagramProfile {
-  switch (username.toLowerCase()) {
+  switch (username) {
+    case DEMO_PROFILE.username:
+      return DEMO_PROFILE;
     case "private.demo":
       throw new InstagramProviderError("PRIVATE_PROFILE");
     case "missing.demo":
@@ -26,9 +28,11 @@ function mockProfile(username: string): InstagramProfile {
     case "provider.off":
       throw new InstagramProviderError("PROVIDER_NOT_CONFIGURED");
     default:
+      if (!Object.hasOwn(MOCK_PROFILE_VARIANTS, username))
+        throw new InstagramProviderError("MOCK_PROFILE_NOT_FOUND");
       return {
         ...DEMO_PROFILE,
-        ...MOCK_PROFILE_VARIANTS[username.toLowerCase()],
+        ...MOCK_PROFILE_VARIANTS[username],
         username,
       };
   }

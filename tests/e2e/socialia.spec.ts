@@ -63,6 +63,31 @@ test("recovers from invalid and private profiles and imports a profile URL", asy
   expect(await context.cookies()).toEqual([]);
 });
 
+test("keeps the previous preview when a handle is unavailable in mock mode", async ({
+  page,
+}, testInfo) => {
+  await page.setExtraHTTPHeaders({
+    "x-test-client-ip": `203.0.113.${testInfo.workerIndex + 1}`,
+  });
+  await page.goto("/");
+  const field = page.getByRole("textbox", { name: "Instagram profile" });
+  await field.fill("few.demo");
+  await field.press("Enter");
+  await expect(artwork(page, "few.demo")).toBeVisible();
+
+  await field.fill("unknown_handle");
+  await field.press("Enter");
+  await expect(page.getByRole("status")).toContainText(
+    "Mock mode only imports demo profiles. Try @aero.archive.",
+  );
+  await expect(artwork(page, "few.demo")).toBeVisible();
+
+  await field.fill("@Aero.Archive");
+  await field.press("Enter");
+  await expect(artwork(page)).toBeVisible();
+  await expect(page.getByRole("status")).toBeEmpty();
+});
+
 test("enforces the profile quota and keeps the preview available", async ({
   page,
 }, testInfo) => {
