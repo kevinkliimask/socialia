@@ -18,10 +18,13 @@ export const siteStyles = stylex.create({
     overflowX: "hidden",
   },
   main: {
-    display: "flow-root",
-    // Fills the space above the footer, so short pages keep the footer at the
-    // bottom of the viewport.
+    // Fills the space above the footer and centers short pages vertically.
+    // `safe center` falls back to the start when content is taller than the
+    // viewport, so the top of the page stays reachable while scrolling.
+    display: "flex",
+    flexDirection: "column",
     flexGrow: 1,
+    justifyContent: "safe center",
   },
   skipLink: {
     backgroundColor: "white",

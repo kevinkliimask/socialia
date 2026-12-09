@@ -16,12 +16,11 @@ export const generatorStyles = stylex.create({
       default: "370px minmax(0, 530px)",
       [breakpoints.stacked]: "1fr",
     },
-    marginBottom: 34,
-    marginInline: "auto",
-    marginTop: {
-      default: "clamp(24px, 5vh, 48px)",
+    marginBlock: {
+      default: "clamp(18px, 4vh, 40px)",
       [breakpoints.compact]: 18,
     },
+    marginInline: "auto",
     overflow: "clip",
     padding: 0,
     width: "min(100%, 900px)",

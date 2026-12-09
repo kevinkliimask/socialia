@@ -295,6 +295,18 @@ test("keeps the footer at the bottom of short pages", async ({ page }) => {
   }
 });
 
+test("centers the home card on tall desktops", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/");
+  const card = await bounds(
+    page.getByRole("region", { name: "Retro profile image generator" }),
+  );
+  const footer = await bounds(page.getByRole("contentinfo"));
+  const cardMid = (card.top + card.bottom) / 2;
+  const mainMid = footer.top / 2;
+  expect(Math.abs(cardMid - mainMid)).toBeLessThan(48);
+});
+
 for (const [width, height, stacked] of [
   [320, 900, true],
   [844, 390, true],
