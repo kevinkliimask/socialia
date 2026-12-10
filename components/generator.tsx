@@ -59,17 +59,19 @@ type Operation = "import" | "export";
 
 function ExportButton({
   busy,
+  canDownload,
   onClick,
   mobile = false,
 }: {
   busy?: Operation;
+  canDownload: boolean;
   onClick: () => void;
   mobile?: boolean;
 }) {
   return (
     <button
       type="button"
-      disabled={Boolean(busy)}
+      disabled={!canDownload || Boolean(busy)}
       onClick={onClick}
       {...stylex.props(
         siteStyles.primaryButton,
@@ -100,6 +102,7 @@ export function Generator({
     busy?: Operation;
     message: string;
   }>({ message: "" });
+  const [hasImported, setHasImported] = useState(false);
   const [profileError, setProfileError] = useState("");
   const storyRef = useRef<HTMLDivElement>(null);
   const profileInputRef = useRef<HTMLInputElement>(null);
@@ -120,7 +123,8 @@ export function Generator({
       return;
     }
     setProfileError("");
-    setStatus({ busy: "import", message: "Loading profile…" });
+    // The Import button already shows "Loading…"; keep the status line clear.
+    setStatus({ busy: "import", message: "" });
     try {
       const response = await fetch(
         `/api/profile?${new URLSearchParams({ username })}`,
@@ -132,6 +136,7 @@ export function Generator({
       } else if (response.ok) {
         const imported: InstagramProfile = await response.json();
         setProfile(imported);
+        setHasImported(true);
         setStatus({ message: "" });
       } else {
         const error: { message: string } = await response.json();
@@ -382,7 +387,11 @@ export function Generator({
           )}
           {status.message}
         </p>
-        <ExportButton busy={status.busy} onClick={exportPng} />
+        <ExportButton
+          busy={status.busy}
+          canDownload={hasImported}
+          onClick={exportPng}
+        />
       </aside>
 
       <div {...stylex.props(generatorStyles.previewColumn)}>
@@ -400,7 +409,12 @@ export function Generator({
             />
           </div>
         </div>
-        <ExportButton busy={status.busy} onClick={exportPng} mobile />
+        <ExportButton
+          busy={status.busy}
+          canDownload={hasImported}
+          onClick={exportPng}
+          mobile
+        />
       </div>
     </section>
   );

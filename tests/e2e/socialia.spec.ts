@@ -29,6 +29,27 @@ function bounds(locator: Locator) {
   });
 }
 
+function testClientIp(
+  testInfo: { project: { name: string }; workerIndex: number },
+  slot: number,
+) {
+  const browser = testInfo.project.name === "webkit" ? 100 : 0;
+  return `198.51.100.${browser + slot + testInfo.workerIndex}`;
+}
+
+async function importProfile(
+  page: Page,
+  handle = "aero.archive",
+  clientIp = "198.51.100.10",
+) {
+  await page.setExtraHTTPHeaders({ "x-test-client-ip": clientIp });
+  const field = page.getByRole("textbox", { name: "Instagram profile" });
+  await field.fill(handle);
+  await field.press("Enter");
+  await expect(artwork(page, handle)).toBeVisible();
+  await expect(page.getByRole("status")).toBeEmpty();
+}
+
 test("recovers from invalid and private profiles and imports a profile URL", async ({
   page,
   context,
@@ -149,32 +170,32 @@ test("offers the configured Windows styles and previews the selected background"
   await expect(preview).toHaveCSS("background-image", "none");
 });
 
-test("fills a three-column grid with portrait posts and crops it to the available space", async ({
+test("fills a three-column grid with twelve posts across four rows", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const posts = artwork(page).locator('img[src*="/demo/post-"]');
-  await expect(posts).toHaveCount(9);
-  const [first, third, fourth] = await Promise.all([
+  await expect(posts).toHaveCount(12);
+  const [first, third, fourth, tenth] = await Promise.all([
     bounds(posts.first()),
     bounds(posts.nth(2)),
     bounds(posts.nth(3)),
+    bounds(posts.nth(9)),
   ]);
-  expect(first.width / first.height).toBeCloseTo(272 / 363, 2);
   expect(third.top).toBeCloseTo(first.top, 0);
   expect(fourth.top).toBeGreaterThan(first.top);
-  await expect(posts.last()).toBeInViewport();
-  await expect(posts.last()).not.toBeInViewport({ ratio: 0.99 });
+  expect(tenth.top).toBeGreaterThan(fourth.top);
+  await expect(posts.last()).toBeInViewport({ ratio: 0.98 });
 
   const field = page.getByRole("textbox", { name: "Instagram profile" });
   await field.fill("dense.demo");
   await field.press("Enter");
   const dense = artwork(page, "dense.demo").locator('img[src*="/demo/post-"]');
-  await expect(dense).toHaveCount(9);
+  await expect(dense).toHaveCount(12);
   expect((await bounds(dense.first())).top).toBeGreaterThan(first.top);
   await expect(dense.nth(5)).toBeInViewport();
-  await expect(dense.last()).not.toBeInViewport({ ratio: 0.99 });
+  await expect(dense.last()).toBeInViewport({ ratio: 0.98 });
 });
 
 test("keeps empty, short, long and crowded profiles inside the window", async ({
@@ -307,6 +328,29 @@ test("centers the home card on tall desktops", async ({ page }) => {
   expect(Math.abs(cardMid - mainMid)).toBeLessThan(48);
 });
 
+test("keeps download disabled until a profile is imported", async ({
+  page,
+}, testInfo) => {
+  await page.setExtraHTTPHeaders({
+    "x-test-client-ip": testClientIp(testInfo, 40),
+  });
+  await page.goto("/");
+  const download = page.getByRole("button", { name: "Download PNG" });
+  await expect(download).toBeDisabled();
+  await expect(page.getByRole("status")).toBeEmpty();
+
+  const importing = page.waitForResponse("**/api/profile?**");
+  await page
+    .getByRole("textbox", { name: "Instagram profile" })
+    .fill("few.demo");
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByRole("status")).toBeEmpty();
+  await expect(page.getByText("Loading profile")).toHaveCount(0);
+  await importing;
+  await expect(artwork(page, "few.demo")).toBeVisible();
+  await expect(download).toBeEnabled();
+});
+
 for (const [width, height, stacked] of [
   [320, 900, true],
   [844, 390, true],
@@ -314,9 +358,10 @@ for (const [width, height, stacked] of [
 ] as const) {
   test(`lays out the input, preview and download action at ${width}px`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    await importProfile(page, "aero.archive", testClientIp(testInfo, 50));
     const input = page.getByRole("textbox", { name: "Instagram profile" });
     const download = page.getByRole("button", { name: "Download PNG" });
     await expect(download).toHaveCount(1);
@@ -348,6 +393,7 @@ for (const [quality, color, width, height, alpha] of [
     page,
   }, testInfo) => {
     await page.goto("/");
+    await importProfile(page, "aero.archive", testClientIp(testInfo, 60));
     await page.getByRole("radio", { name: color }).check();
     await page
       .getByRole("combobox", { name: "Output quality" })

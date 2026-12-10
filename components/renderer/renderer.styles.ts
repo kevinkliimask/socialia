@@ -754,6 +754,12 @@ export const rendererStyles = stylex.create({
     margin: 0,
     width: "100%",
   },
+  // A full three-row grid stretches to the frame so the window does not leave
+  // a blank grey band under the last row of thumbnails.
+  postGridFill: {
+    gridAutoRows: "1fr",
+    height: "100%",
+  },
   postTile: {
     aspectRatio: "272 / 363",
     backgroundImage: "linear-gradient(135deg, #b9d9da, #6ba2aa)",
@@ -761,6 +767,10 @@ export const rendererStyles = stylex.create({
     minWidth: 0,
     overflow: "hidden",
     position: "relative",
+  },
+  postTileFill: {
+    aspectRatio: "auto",
+    height: "100%",
   },
   postImage: {
     verticalAlign: "top",
