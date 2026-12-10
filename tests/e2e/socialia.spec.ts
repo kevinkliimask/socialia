@@ -170,23 +170,41 @@ test("offers the configured Windows styles and previews the selected background"
   await expect(preview).toHaveCSS("background-image", "none");
 });
 
-test("fills a three-column grid with twelve posts across four rows", async ({
+test("fills three grid rows and peeks the top third of a fourth", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto("/");
   const posts = artwork(page).locator('img[src*="/demo/post-"]');
   await expect(posts).toHaveCount(12);
-  const [first, third, fourth, tenth] = await Promise.all([
+  const [first, third, fourth, ninth, tenth] = await Promise.all([
     bounds(posts.first()),
     bounds(posts.nth(2)),
     bounds(posts.nth(3)),
+    bounds(posts.nth(8)),
     bounds(posts.nth(9)),
   ]);
   expect(third.top).toBeCloseTo(first.top, 0);
   expect(fourth.top).toBeGreaterThan(first.top);
-  expect(tenth.top).toBeGreaterThan(fourth.top);
-  await expect(posts.last()).toBeInViewport({ ratio: 0.98 });
+  expect(tenth.top).toBeGreaterThan(ninth.top);
+  await expect(posts.nth(8)).toBeInViewport({ ratio: 0.98 });
+  async function fourthRowPeek(post: Locator) {
+    return post.evaluate((image) => {
+      const tile = image.getBoundingClientRect();
+      // Skip the tile itself (it also clips); the grid frame is further up.
+      let clip: HTMLElement | null = image.parentElement?.parentElement ?? null;
+      while (clip && getComputedStyle(clip).overflow !== "hidden") {
+        clip = clip.parentElement;
+      }
+      const frame = (clip ?? image).getBoundingClientRect();
+      const visible =
+        Math.min(tile.bottom, frame.bottom) - Math.max(tile.top, frame.top);
+      return Math.max(0, visible) / tile.height;
+    });
+  }
+  const visibleFourth = await fourthRowPeek(posts.nth(9));
+  expect(visibleFourth).toBeGreaterThan(0.25);
+  expect(visibleFourth).toBeLessThan(0.45);
 
   const field = page.getByRole("textbox", { name: "Instagram profile" });
   await field.fill("dense.demo");
@@ -194,8 +212,10 @@ test("fills a three-column grid with twelve posts across four rows", async ({
   const dense = artwork(page, "dense.demo").locator('img[src*="/demo/post-"]');
   await expect(dense).toHaveCount(12);
   expect((await bounds(dense.first())).top).toBeGreaterThan(first.top);
-  await expect(dense.nth(5)).toBeInViewport();
-  await expect(dense.last()).toBeInViewport({ ratio: 0.98 });
+  await expect(dense.nth(8)).toBeInViewport({ ratio: 0.98 });
+  const densePeek = await fourthRowPeek(dense.nth(9));
+  expect(densePeek).toBeGreaterThan(0.25);
+  expect(densePeek).toBeLessThan(0.45);
 });
 
 test("keeps empty, short, long and crowded profiles inside the window", async ({
@@ -339,14 +359,18 @@ test("keeps download disabled until a profile is imported", async ({
   await expect(download).toBeDisabled();
   await expect(page.getByRole("status")).toBeEmpty();
 
-  const importing = page.waitForResponse("**/api/profile?**");
+  await page.route("**/api/profile?**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
   await page
     .getByRole("textbox", { name: "Instagram profile" })
     .fill("few.demo");
   await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByRole("button", { name: "Loading…" })).toBeVisible();
+  await expect(download).toBeDisabled();
   await expect(page.getByRole("status")).toBeEmpty();
   await expect(page.getByText("Loading profile")).toHaveCount(0);
-  await importing;
   await expect(artwork(page, "few.demo")).toBeVisible();
   await expect(download).toBeEnabled();
 });

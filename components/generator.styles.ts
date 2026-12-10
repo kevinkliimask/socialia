@@ -299,6 +299,16 @@ export const generatorStyles = stylex.create({
     marginTop: 7,
     width: "100%",
   },
+  // Applied explicitly so the muted state does not depend only on `:disabled`
+  // matching StyleX selectors after other display overrides.
+  exportButtonDisabled: {
+    backgroundColor: "#8aa7af",
+    borderColor: "#6a858d",
+    boxShadow: "none",
+    cursor: "not-allowed",
+    opacity: 0.7,
+    pointerEvents: "none",
+  },
   desktopExportButton: {
     display: {
       default: "block",

@@ -68,10 +68,12 @@ function ExportButton({
   onClick: () => void;
   mobile?: boolean;
 }) {
+  const disabled = !canDownload || Boolean(busy);
   return (
     <button
       type="button"
-      disabled={!canDownload || Boolean(busy)}
+      disabled={disabled}
+      aria-disabled={disabled}
       onClick={onClick}
       {...stylex.props(
         siteStyles.primaryButton,
@@ -79,6 +81,7 @@ function ExportButton({
         mobile
           ? generatorStyles.mobileExportButton
           : generatorStyles.desktopExportButton,
+        disabled && generatorStyles.exportButtonDisabled,
         siteStyles.focusRing,
         siteStyles.inheritedControlFont,
       )}

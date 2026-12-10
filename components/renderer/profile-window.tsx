@@ -246,16 +246,17 @@ function ProfileGallery({ profile }: { profile: InstagramProfile }) {
 }
 
 function ProfileGrid({ media }: { media: InstagramProfile["media"] }) {
-  // Seven or more posts make at least three rows; stretch them to fill the
-  // frame instead of leaving empty grey under a short grid. Twelve posts make
-  // four full rows.
-  const fillFrame = media.length >= 7;
+  const rows = Math.ceil(media.length / 3);
+  // Three rows fill the frame. Four rows are taller than the frame so only the
+  // top third of the fourth row shows through the clipped grid.
+  const layout = rows >= 4 ? "peek" : rows === 3 ? "fill" : "natural";
   return (
     <>
       <div
         {...stylex.props(
           rendererStyles.postGrid,
-          fillFrame && rendererStyles.postGridFill,
+          layout === "fill" && rendererStyles.postGridFill,
+          layout === "peek" && rendererStyles.postGridPeek,
         )}
       >
         {media.map((item) => (
@@ -263,7 +264,7 @@ function ProfileGrid({ media }: { media: InstagramProfile["media"] }) {
             key={item.id}
             {...stylex.props(
               rendererStyles.postTile,
-              fillFrame && rendererStyles.postTileFill,
+              layout !== "natural" && rendererStyles.postTileFill,
             )}
           >
             <img

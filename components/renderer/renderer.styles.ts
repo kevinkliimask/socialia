@@ -754,11 +754,17 @@ export const rendererStyles = stylex.create({
     margin: 0,
     width: "100%",
   },
-  // A full three-row grid stretches to the frame so the window does not leave
-  // a blank grey band under the last row of thumbnails.
+  // Three full rows fill the frame with no grey band underneath.
   postGridFill: {
-    gridAutoRows: "1fr",
+    gridTemplateRows: "repeat(3, 1fr)",
     height: "100%",
+  },
+  // Four rows are sized so the frame shows three rows plus the top third of
+  // the fourth — a Windows-style hint that the grid keeps going.
+  postGridPeek: {
+    // 4 / (3 + 1/3) = 120% of the frame height.
+    gridTemplateRows: "repeat(4, 1fr)",
+    height: "120%",
   },
   postTile: {
     aspectRatio: "272 / 363",
@@ -771,6 +777,7 @@ export const rendererStyles = stylex.create({
   postTileFill: {
     aspectRatio: "auto",
     height: "100%",
+    minHeight: 0,
   },
   postImage: {
     verticalAlign: "top",
