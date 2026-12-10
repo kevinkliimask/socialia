@@ -29,7 +29,7 @@ export const MOCK_PROFILE_VARIANTS: Record<string, Variant> = {
     website: undefined,
     highlights: undefined,
     pronouns: undefined,
-    postCount: 9,
+    postCount: 12,
     followerCount: 1,
     followingCount: 1,
   },

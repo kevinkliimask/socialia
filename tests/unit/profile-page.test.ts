@@ -70,7 +70,7 @@ test("joins the requested identity and timeline and uses the published total", (
       { id: "sky", label: "Sky", coverUrl: "https://cdninstagram.com/sky.jpg" },
     ],
   });
-  expect(profile.media).toHaveLength(9);
+  expect(profile.media).toHaveLength(12);
   expect(profile.media.slice(0, 3).map((tile) => tile.type)).toEqual([
     "image",
     "video",
@@ -158,7 +158,7 @@ test("keeps a genuine zero total and skips unsafe or repeated grid items", () =>
     },
   ]);
   expect(parseProfilePage(html, username).media.map((tile) => tile.id)).toEqual(
-    posts.slice(0, 9).map((post) => post.node.id),
+    posts.slice(0, 12).map((post) => post.node.id),
   );
   expect(() =>
     parseProfilePage(

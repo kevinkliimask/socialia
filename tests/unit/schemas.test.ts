@@ -10,19 +10,19 @@ const profile = {
   followerCount: 1,
   followingCount: 2,
   isPrivate: false,
-  media: Array.from({ length: 10 }, (_, index) => ({
+  media: Array.from({ length: 13 }, (_, index) => ({
     id: String(index),
     thumbnailUrl: `https://media.example/${index}.jpg`,
     type: "image" as const,
   })),
 };
 
-test("imports the requested public profile and retains its first nine thumbnails", () => {
+test("imports the requested public profile and retains its first twelve thumbnails", () => {
   const imported = parseAdapterProfile(
-    { ...profile, media: [...profile.media.slice(0, 9), null], ignored: true },
+    { ...profile, media: [...profile.media.slice(0, 12), null], ignored: true },
     "Test.Profile",
   );
-  expect(imported.media).toEqual(profile.media.slice(0, 9));
+  expect(imported.media).toEqual(profile.media.slice(0, 12));
   expect(imported.postCount).toBe(30);
   expect(imported).not.toHaveProperty("ignored");
   expect(() => parseAdapterProfile(profile, "another.account")).toThrow(

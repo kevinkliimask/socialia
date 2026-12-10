@@ -1,1 +1,1 @@
-export const MAX_PROFILE_MEDIA = 9;
+export const MAX_PROFILE_MEDIA = 12;

@@ -19,7 +19,7 @@ Open `http://localhost:3000`. The built-in demo uses local images and exports in
 
 Live imports use Apify’s Instagram Profile Scraper. Create an Apify token that can run the actor and read its results. Set `APIFY_TOKEN` in `.env.local` for local use, or in your deployment’s server environment. Visitors only enter a public username. [Apify token settings](https://console.apify.com/settings/integrations) · [Environment settings](.env.example)
 
-Each lookup requests one profile with its recent posts. Socialia uses up to nine thumbnails for the artwork. The actor provides a highlight count only, so Apify imports omit highlight covers. Each run has a $0.01 spending ceiling. Vercel can reuse a successful lookup for five minutes. [Actor details and pricing](https://apify.com/apify/instagram-profile-scraper)
+Each lookup requests one profile with its recent posts. Socialia uses up to twelve thumbnails for the artwork. The actor provides a highlight count only, so Apify imports omit highlight covers. Each run has a $0.01 spending ceiling. Vercel can reuse a successful lookup for five minutes. [Actor details and pricing](https://apify.com/apify/instagram-profile-scraper)
 
 Set `INSTAGRAM_PROFILE_PROVIDER=mock` for offline fixtures or `scrape` to read signed-out Instagram pages where available. With `http`, Socialia sends the configured provider a GET request with a `username` query parameter and bearer token. List its image hosts in `INSTAGRAM_MEDIA_ALLOWED_HOSTS`. [Profile schema](lib/schemas/profile.ts)
 

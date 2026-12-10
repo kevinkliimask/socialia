@@ -22,7 +22,7 @@ const row = {
 };
 afterEach(() => mock.restore());
 
-test("requests one basic profile and maps its first nine usable thumbnails", async () => {
+test("requests one basic profile and maps its first twelve usable thumbnails", async () => {
   const fetch = spyOn(globalThis, "fetch").mockResolvedValueOnce(
     Response.json([
       {
@@ -68,7 +68,7 @@ test("requests one basic profile and maps its first nine usable thumbnails", asy
     isPrivate: false,
   });
   expect(profile.media.map((p) => p.id)).toEqual(
-    row.latestPosts.slice(0, 9).map((p) => p.id),
+    row.latestPosts.slice(0, 12).map((p) => p.id),
   );
   expect(profile.media.slice(0, 3).map((p) => p.type)).toEqual([
     "image",
